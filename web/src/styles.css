@@ -748,3 +748,8 @@ button:focus-visible,summary:focus-visible { outline:2px solid #eabf72; outline-
 @media(max-aspect-ratio: 7/5){
   #tour-player{left:auto;right:2vw;top:18vh;width:min(55vw,380px);height:auto;aspect-ratio:1.92;}
 }
+
+body:has(#tour-player:not([hidden])) .avatar-bubble {
+  max-width: min(340px, calc(100vw - 24px));
+  padding: 10px 14px;
+}

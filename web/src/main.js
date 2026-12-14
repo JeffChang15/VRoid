@@ -76,18 +76,32 @@ function setBubbleText(text) {
   el.bubbleText.scrollTop = el.bubbleText.scrollHeight;
 }
 
+const exhibitScreen = document.querySelector('#tour-player');
+
 function positionBubbleAboveHead({ x, y }) {
   if (el.bubble.classList.contains('hidden')) return;
-  const rect = el.bubble.getBoundingClientRect();
-  const halfW = rect.width / 2;
-  const marginX = 20;
-  const minY = 76;
-  const maxY = window.innerHeight - 170;
+  const { width, height } = el.bubble.getBoundingClientRect();
+  const gap = 16;
+  const margin = 12;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  let left = clamp(x - width / 2, margin, innerWidth - width - margin);
+  let top = clamp(y - height - 18, 76, innerHeight - height - 84);
 
-  const clampedX = Math.max(marginX + halfW, Math.min(window.innerWidth - marginX - halfW, x));
-  const targetTop = Math.max(minY, Math.min(maxY, y - rect.height - 18));
-
-  el.bubble.style.transform = `translate3d(${Math.round(clampedX - halfW)}px, ${Math.round(targetTop)}px, 0)`;
+  if (!exhibitScreen.hidden) {
+    const screen = exhibitScreen.getBoundingClientRect();
+    const overlaps = left + width + gap > screen.left && left < screen.right + gap &&
+      top + height + gap > screen.top && top < screen.bottom + gap;
+    if (overlaps) {
+      if (screen.left - gap - width >= margin) {
+        left = screen.left - gap - width;
+      } else if (screen.top - gap - height >= 76) {
+        top = screen.top - gap - height;
+      } else {
+        top = screen.bottom + gap;
+      }
+    }
+  }
+  el.bubble.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
 }
 
 // 1. Initialize Background Auto-Scene Manager
